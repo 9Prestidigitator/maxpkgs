@@ -23,7 +23,7 @@ stdenv.mkDerivation {
     }
     else {
       url = "https://audioassaultdownloads.s3.amazonaws.com/AmpLocker/AmpLocker109/MixLockerLinux.zip";
-      hash = "sha256-BChmS57QP1wZ1E9t3ZllI18c4aSlV7ljcxWxkZ01g7Q=";
+      hash = "sha256-7qDX1UKPVFJcOokIMcdSseyi1dIpQFs2a5ylwO659pU=";
     }
   );
 
