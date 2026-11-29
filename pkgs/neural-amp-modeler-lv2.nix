@@ -19,6 +19,14 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   postPatch = ''
+    # source_group's named-group form does not accept a directory argument.
+    substituteInPlace \
+      deps/NeuralAudio/NeuralAudio/CMakeLists.txt \
+      deps/NeuralAudio/NeuralAudioCAPI/CMakeLists.txt --replace-fail \
+      ' ''${CMAKE_CURRENT_SOURCE_DIR} FILES' ' FILES'
+    substituteInPlace src/CMakeLists.txt --replace-fail \
+      'source_group(NAM ''${CMAKE_CURRENT_SOURCE_DIR} FILES' 'source_group(NAM FILES'
+
     substituteInPlace resources/manifest.ttl.in --replace-fail \
       '@CMAKE_SHARED_MODULE_SUFFIX@' \
       '@CMAKE_SHARED_LIBRARY_SUFFIX@'
