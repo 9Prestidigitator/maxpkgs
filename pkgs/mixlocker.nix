@@ -13,13 +13,13 @@
 }:
 stdenv.mkDerivation {
   pname = "mixlocker";
-  version = "1.1.0";
+  version = "1.1.1";
 
   src = fetchurl (
     if stdenv.hostPlatform.isDarwin
     then {
       url = "https://audioassaultdownloads.s3.amazonaws.com/AmpLocker/AmpLocker109/MixLockerMac.pkg";
-      hash = "sha256-xxNYAQOoCp6B799O9zP3/anKp1ZWvgvJ4+he0hkiS/k=";
+      hash = "sha256-/GKhDmZi3vnPaawbXU5Qz9JDHbBPfFxaAT0yO0FGTys=";
     }
     else {
       url = "https://audioassaultdownloads.s3.amazonaws.com/AmpLocker/AmpLocker109/MixLockerLinux.zip";
