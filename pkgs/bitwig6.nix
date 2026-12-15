@@ -9,7 +9,8 @@
   freetype,
   gdk-pixbuf,
   glib,
-  gtk3,
+  graphene,
+  gtk4,
   harfbuzz,
   lcms,
   lib,
@@ -31,29 +32,29 @@
   stdenv,
   undmg,
   vulkan-loader,
-  wrapGAppsHook3,
+  wrapGAppsHook4,
   writeShellScript,
   xcb-imdkit,
   zlib,
 }:
 stdenv.mkDerivation (finalAttrs: let
-  bitwigVersion = "6.1.10";
+  bitwigVersion = "6.2 Beta 2";
   urlVersion = lib.replaceStrings [" "] ["%20"] bitwigVersion;
 in {
   pname = "bitwig-studio6";
-  version = bitwigVersion;
+  version = "6.2-beta-2";
 
   src = fetchurl (
     if stdenv.hostPlatform.isDarwin
     then {
       name = "bitwig-studio-${finalAttrs.version}.dmg";
       url = "https://www.bitwig.com/dl/Bitwig%20Studio/${urlVersion}/installer_mac/";
-      hash = "sha256-59OpccrDRGd0vN6LuoB0+ShhrG8U6wGJtV7Nj/NiSo4=";
+      hash = "sha256-hFUu3Rp/MoVpASHrlktQqRITMV0YsaigwSBgLgKyE/I=";
     }
     else {
       name = "bitwig-studio-${finalAttrs.version}.deb";
       url = "https://www.bitwig.com/dl/Bitwig%20Studio/${urlVersion}/installer_linux/";
-      hash = "sha256-nw9YWDZ4ZJWQmT2DFHFyi4zf6nDglYCinod3mzLrEOg=";
+      hash = "sha256-IEqVqUteqFNQ2swbsMbTHEi/MK42lapkDfSDXW3Xpoo=";
     }
   );
 
@@ -69,7 +70,7 @@ in {
       autoPatchelfHook
       dpkg
       makeBinaryWrapper
-      wrapGAppsHook3
+      wrapGAppsHook4
     ]
     ++ lib.optionals stdenv.hostPlatform.isDarwin [
       undmg
@@ -81,7 +82,8 @@ in {
     freetype
     gdk-pixbuf
     glib
-    gtk3
+    graphene
+    gtk4
     harfbuzz
     lcms
     libglvnd
