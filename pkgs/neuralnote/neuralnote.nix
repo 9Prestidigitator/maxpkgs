@@ -20,14 +20,14 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "neuralnote";
-  version = "2.2.0";
+  version = "2.2.1";
 
   src = fetchFromGitHub {
     owner = "DamRsn";
     repo = "NeuralNote";
     tag = "v${finalAttrs.version}";
     fetchSubmodules = true;
-    hash = "sha256-gepbVHxvrklHmMqMAGBNuoBe+/KpMW22CdmqIWRezpE=";
+    hash = "sha256-D84B7afQ6Z75PfSVKNdrVf6pct0S43zTn40UfL14OiA=";
   };
 
   nativeBuildInputs = [
