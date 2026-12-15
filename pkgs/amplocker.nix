@@ -20,13 +20,13 @@
 }:
 stdenv.mkDerivation {
   pname = "Amp Locker";
-  version = "1.6.0";
+  version = "1.6.2";
 
   src = fetchurl (
     if stdenv.hostPlatform.isDarwin
     then {
       url = "https://audioassaultdownloads.s3.amazonaws.com/AmpLocker/AmpLocker109/AmpLockerMac.pkg";
-      hash = "sha256-WV4H7N8cqNYX6n2tjUsjTYAExUxvA9l37V05vcXP5mc=";
+      hash = "sha256-F0LwGMmAZAA4sUKGaJwHyjfTsaCKS92CaEUum/71tdQ=";
     }
     else {
       url = "https://audioassaultdownloads.s3.amazonaws.com/AmpLocker/AmpLocker109/AmpLockerLinux.zip";
