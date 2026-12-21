@@ -38,23 +38,23 @@
   zlib,
 }:
 stdenv.mkDerivation (finalAttrs: let
-  bitwigVersion = "6.2 Beta 2";
+  bitwigVersion = "6.2 Beta 3";
   urlVersion = lib.replaceStrings [" "] ["%20"] bitwigVersion;
 in {
   pname = "bitwig-studio6";
-  version = "6.2-beta-2";
+  version = "6.2-beta-3";
 
   src = fetchurl (
     if stdenv.hostPlatform.isDarwin
     then {
       name = "bitwig-studio-${finalAttrs.version}.dmg";
       url = "https://www.bitwig.com/dl/Bitwig%20Studio/${urlVersion}/installer_mac/";
-      hash = "sha256-hFUu3Rp/MoVpASHrlktQqRITMV0YsaigwSBgLgKyE/I=";
+      hash = "sha256-cQdpX9AhDAlSbHwNKTUma5S2uKmfMFrpH3HzEXT1HPk=";
     }
     else {
       name = "bitwig-studio-${finalAttrs.version}.deb";
       url = "https://www.bitwig.com/dl/Bitwig%20Studio/${urlVersion}/installer_linux/";
-      hash = "sha256-IEqVqUteqFNQ2swbsMbTHEi/MK42lapkDfSDXW3Xpoo=";
+      hash = "sha256-XMFtUHbFsLaqcVV+gZ1DX4GHHBvXgwBwh6vNjUCsiEg=";
     }
   );
 

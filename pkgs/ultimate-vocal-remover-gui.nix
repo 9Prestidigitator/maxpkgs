@@ -1,28 +1,28 @@
 {
   lib,
   stdenv,
-  coreutils,
   fetchFromGitHub,
   fetchPypi,
   makeWrapper,
   python3,
   ffmpeg,
   rubberband,
-  tcl,
-  tk,
+  qt6,
 }: let
   pythonEnv = python3.withPackages (ps: let
-    kthread = ps.buildPythonPackage rec {
-      pname = "kthread";
-      version = "0.2.3";
-      format = "setuptools";
-
+    spafe = ps.buildPythonPackage rec {
+      pname = "spafe";
+      version = "0.3.3";
+      pyproject = true;
       src = fetchPypi {
         inherit pname version;
-        hash = "sha256-kOGU5qf/kDBAxBM9PqkDfJCMQpa/X1gsf9z2MloE+bQ=";
+        hash = "sha256-/DA02NdKMDTezfkc9sgaB/TxNRjoTRpJUD2gJjuk52A=";
       };
-
-      doCheck = false;
+      # The sdist omits the requirements file read by setup.py.
+      postPatch = "echo numpy scipy typing-extensions > requirements.txt";
+      build-system = [ps.setuptools];
+      dependencies = with ps; [numpy scipy typing-extensions];
+      pythonImportsCheck = ["spafe"];
     };
 
     diffq = ps.buildPythonPackage rec {
@@ -87,74 +87,48 @@
     };
   in
     with ps; [
-      # UVR's bundled tkdnd 2.9.2 requires Tcl/Tk 8. Prefer this tkinter over
-      # the Tk 9 variant propagated by other Python dependencies.
-      (lib.hiPrio (tkinter.override {inherit tcl tk;}))
-      audioread
-      cryptography
+      beartype
       diffq
       einops
       julius
-      kthread
       librosa
       matchering
       ml-collections
       natsort
       numpy
-      omegaconf
       onnx
       onnx2pytorch
       onnxruntime
-      opencv4
-      pillow
-      playsound
-      psutil
-      pydub
-      pyglet
-      pyperclip
-      pytorch-lightning
+      packaging
+      pyside6
       pyyaml
       resampy
+      rotary-embedding-torch
       samplerate
       scipy
-      screeninfo
       soundfile
+      soxr
+      spafe
       torch
+      torchaudio
       tqdm
-      wget
     ]);
 in
-  stdenv.mkDerivation {
+  stdenv.mkDerivation (finalAttrs: {
     pname = "ultimate-vocal-remover-gui";
-    version = "5.6.0";
+    version = "6.0.3";
 
     src = fetchFromGitHub {
       owner = "Anjok07";
       repo = "ultimatevocalremovergui";
-      rev = "a897c05a82b1d6bd5979911535cebe248315f5ae";
-      hash = "sha256-2FV7qO40LcyJTrHiWeCzAPvelcgGc+InrsXv9/QGLkA=";
+      tag = "v${finalAttrs.version}";
+      hash = "sha256-eTSjVdq8dsPXTB7at/M/XgtBpmVdfWdFFDKXJS5jJEY=";
     };
 
-    nativeBuildInputs = [makeWrapper];
+    nativeBuildInputs = [makeWrapper qt6.wrapQtAppsHook];
+    buildInputs = [qt6.qtbase] ++ lib.optional stdenv.hostPlatform.isLinux qt6.qtwayland;
 
-    postPatch = ''
-      substituteInPlace UVR.py \
-        --replace-fail "'GOTHIC.ttf'" "'GOTHIC.TTF'" \
-        --replace-fail "size=(self.winfo_width(), 9999)" "size=(self.main_window_width, 9999)" \
-        --replace-fail 'self.lastest_version = self.online_data["current_version_linux"]' "self.lastest_version = current_patch"
-
-      substituteInPlace separate.py \
-        --replace-fail "librosa.load(audio_file, bp['sr'], False, dtype=np.float32, res_type=wav_resolution)" "librosa.load(audio_file, sr=bp['sr'], mono=False, dtype=np.float32, res_type=wav_resolution)"
-
-      substituteInPlace gui_data/app_size_values.py \
-        --replace-fail "Image.ANTIALIAS" "Image.Resampling.LANCZOS"
-
-      substituteInPlace gui_data/tkinterdnd2/TkinterDnD.py \
-        --replace-fail "from tkinter import tix" "tix = None" \
-        --replace-fail "class TixTk(tix.Tk, DnDWrapper):" "class TixTk(tkinter.Tk, DnDWrapper):" \
-        --replace-fail "        tix.Tk.__init__(self, *args, **kw)" "        tkinter.Tk.__init__(self, *args, **kw)"
-    '';
-
+    dontWrapQtApps = true;
     dontConfigure = true;
     dontBuild = true;
 
@@ -163,22 +137,17 @@ in
 
       appdir="$out/share/ultimate-vocal-remover-gui"
       mkdir -p "$appdir" "$out/bin" "$out/share/applications" "$out/share/icons/hicolor/256x256/apps"
-      cp -r . "$appdir"
+      cp -r uvr6 run_uvr6.py "$appdir"
 
-      install -Dm644 gui_data/img/GUI-Icon.png "$out/share/icons/hicolor/256x256/apps/ultimate-vocal-remover-gui.png"
+      install -Dm644 uvr6/ui/resources/img/uvr_logo_256.png "$out/share/icons/hicolor/256x256/apps/ultimate-vocal-remover-gui.png"
 
-      makeWrapper ${pythonEnv}/bin/python "$out/bin/ultimate-vocal-remover-gui" \
-        --add-flags "\"\$UVR_DATA_HOME/UVR.py\"" \
-        --prefix PATH : ${lib.makeBinPath [coreutils ffmpeg rubberband]} \
-        --set TK_LIBRARY "${tk}/lib/${tk.libPrefix}" \
-        --run 'export UVR_DATA_HOME="''${XDG_DATA_HOME:-$HOME/.local/share}/ultimate-vocal-remover-gui"' \
-        --run 'mkdir -p "$UVR_DATA_HOME"' \
-        --run 'UVR_APP_SRC=${placeholder "out"}/share/ultimate-vocal-remover-gui' \
-        --run 'UVR_STAMP="$UVR_DATA_HOME/.nix-store-path"' \
-        --run 'if ! test -f "$UVR_STAMP" || ! grep -qxF "$UVR_APP_SRC" "$UVR_STAMP"; then find "$UVR_DATA_HOME" -type d -exec chmod u+w {} + 2>/dev/null || true; cp -rT --remove-destination "$UVR_APP_SRC" "$UVR_DATA_HOME"; find "$UVR_DATA_HOME" -path "$UVR_DATA_HOME/models" -prune -o ! -type l -exec chmod u+w {} +; find "$UVR_DATA_HOME/models" -type d -exec chmod u+w {} +; printf "%s\n" "$UVR_APP_SRC" > "$UVR_STAMP"; fi' \
-        --run 'ln -sfn ${ffmpeg}/bin/ffmpeg "$UVR_DATA_HOME/ffmpeg"' \
-        --run 'ln -sfn ${rubberband}/bin/rubberband "$UVR_DATA_HOME/lib_v5/rubberband"' \
-        --run 'cd "$UVR_DATA_HOME"'
+      # Keep incompatible desktop style plugins out of the packaged Qt runtime.
+      makeShellWrapper ${pythonEnv}/bin/python "$out/bin/ultimate-vocal-remover-gui" \
+        --set QT_STYLE_OVERRIDE Fusion \
+        "''${qtWrapperArgs[@]}" \
+        --add-flags "$appdir/run_uvr6.py" \
+        --prefix PATH : ${lib.makeBinPath [ffmpeg rubberband]} \
+        --run 'export UVR_MODELS_DIR="''${UVR_MODELS_DIR:-''${XDG_DATA_HOME:-$HOME/.local/share}/ultimate-vocal-remover-gui/models}"'
 
       cat > "$out/share/applications/ultimate-vocal-remover-gui.desktop" <<EOF
       [Desktop Entry]
@@ -201,4 +170,4 @@ in
       mainProgram = "ultimate-vocal-remover-gui";
       platforms = ["x86_64-linux" "aarch64-linux" "aarch64-darwin"];
     };
-  }
+  })

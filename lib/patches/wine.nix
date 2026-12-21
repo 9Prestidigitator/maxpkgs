@@ -1,12 +1,12 @@
 {pkgs}: let
   # Keep the Wine source and staging patches on the same release until nixpkgs
   # catches up. Updating only src would leave the old staging prePatch in place.
-  version = "11.21";
+  version = "11.23";
   staging = pkgs.fetchFromGitHub {
     owner = "wine-staging";
     repo = "wine-staging";
     tag = "v${version}";
-    hash = "sha256-mIZOoowWL1/wOVw6J/X40Ujxv5Vo4ARv5wEp49Jj0J0=";
+    hash = "sha256-JphzwUoaKzrVhH8Kb5hmATuEoQw0uHnGUKDJg4mK3DM=";
   };
 
   # This patch lets yabridge use current Wine staging releases without the
@@ -17,11 +17,11 @@
     inherit version;
     src = pkgs.fetchurl {
       url = "https://dl.winehq.org/wine/source/11.x/wine-${version}.tar.xz";
-      hash = "sha256-WkD1k0Mtgf06FkbbUD8hzkK4iU1tgMNMOki4hu3FTj0=";
+      hash = "sha256-s+7uiDc4Oz7vtl5blYUaJWjR3FRwLLEAIH3QCCsaIn8=";
     };
     prePatch = pkgs.lib.replaceStrings ["${old.src.staging}"] ["${staging}"] old.prePatch;
     meta = old.meta // {inherit version;};
-    # Rebase bug51357.patch onto the POINT-based map_event_coords in Wine 11.21.
+    # Rebase bug51357.patch onto the POINT-based map_event_coords in Wine 11.23.
     # https://bugs.winehq.org/show_bug.cgi?id=51357
     postPatch =
       (old.postPatch or "")
