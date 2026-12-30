@@ -1,4 +1,5 @@
 {
+  autoPatchelfHook,
   cmake,
   eigen,
   fetchFromGitHub,
@@ -28,11 +29,13 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   nativeBuildInputs = [
+    autoPatchelfHook
     cmake
   ];
 
   buildInputs = [
     eigen
+    stdenv.cc.cc.lib
   ];
 
   postUnpack = ''

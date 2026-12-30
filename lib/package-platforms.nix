@@ -22,12 +22,8 @@
   spleeterpp = callPackage ../pkgs/spleeterpp.nix {};
   neuralAmpModelerLv2 = callPackage ../pkgs/neural-amp-modeler-lv2.nix {};
 
-  winePackages = import ./patches/wine.nix {inherit pkgs;};
-
   allPackages =
     {
-      inherit (winePackages) wineStagingPatched yabridgePatched yabridgectlPatched;
-
       inherit minimeters pianoteq spleeterpp;
 
       amplocker = callPackage ../pkgs/amplocker.nix {};

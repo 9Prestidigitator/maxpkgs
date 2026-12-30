@@ -10,6 +10,7 @@
   fetchFromGitHub,
   libGL,
   libjack2,
+  libsysprof-capture,
   libX11,
   libXcursor,
   libXext,
@@ -57,6 +58,7 @@ stdenv.mkDerivation (finalAttrs: {
     gtk3.dev
     libGL
     libjack2
+    libsysprof-capture
     libX11
     libXcursor
     libXext
@@ -83,7 +85,9 @@ stdenv.mkDerivation (finalAttrs: {
       --replace-fail "-L\''${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/libtensorflow-cpu-darwin-universal-binary-2.8.0/lib" "-L${spleeterpp}/lib" \
       --replace-fail "    tensorflow" "    tensorflow
     tensorflow_framework
-    onnxruntime"
+    onnxruntime
+    curl
+    X11 Xext Xcursor Xinerama Xrandr"
 
     substituteInPlace Source/MelissaStemProvider.cpp \
       --replace-fail 'auto model_path = settingsDir.getChildFile("models").getFullPathName().toStdString();' \
@@ -132,22 +136,6 @@ stdenv.mkDerivation (finalAttrs: {
 
     runHook postInstall
   '';
-
-  env.NIX_LDFLAGS = toString [
-    "-lcurl"
-    "-L${spleeterpp}/lib"
-    "-lspleeter"
-    "-lspleeter_common"
-    "-ltensorflow"
-    "-ltensorflow_framework"
-    "-L${onnxruntime}/lib"
-    "-lonnxruntime"
-    "-lX11"
-    "-lXext"
-    "-lXcursor"
-    "-lXinerama"
-    "-lXrandr"
-  ];
 
   meta = {
     description = "Music player for musical instrument practice";

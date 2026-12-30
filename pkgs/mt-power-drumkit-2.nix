@@ -18,7 +18,10 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "mt-power-drumkit-2";
-  version = "2.1.5.1";
+  version =
+    if stdenv.hostPlatform.isDarwin
+    then "2.1.5.1"
+    else "2.1.5.3";
 
   src = fetchurl (
     if stdenv.hostPlatform.isDarwin
@@ -28,7 +31,7 @@ stdenv.mkDerivation (finalAttrs: {
     }
     else {
       url = "https://cdn1.resources.manda-audio.com/DOWNLOADS/products/mtpdk2_free/2.1.5/MTPDK-${finalAttrs.version}-VST3-64bit-Linux-FULL.zip";
-      hash = "sha256-lb8RuIdLgDC2y9KSF6hlWXWKlt4jI8tndWk/WVanpGo=";
+      hash = "sha256-0D8C2Yl/bchyE5Vx0XWZ9ZxP5U1H+tIXj5837xCyZFY=";
     }
   );
 

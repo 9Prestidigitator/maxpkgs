@@ -10,6 +10,8 @@
   cubeb,
   enet,
   fetchFromGitea,
+  fetchFromGitHub,
+  fetchpatch,
   fetchurl,
   ffmpeg-headless,
   fmt,
@@ -97,6 +99,15 @@ in
       hash = "sha256-79/JmIRWysoc3psJqMFyiNc2gjTY4VhJfdNaiTvisMk=";
     };
 
+    # Match nixpkgs’ fix for Linux 7.3 headers on aarch64.
+    patches = lib.optionals stdenv.hostPlatform.isAarch64 [
+      (fetchpatch {
+        url = "https://git.eden-emu.dev/eden-emu/eden/commit/305f40100d76ec57b13c2f03eafd490db83691cb.patch";
+        includes = ["src/core/arm/nce/arm_nce_asm_definitions.h"];
+        hash = "sha256-mF8p82VZa+aYnC5pDBfOnaLJn7hTT6gOWWdTLn8qT44=";
+      })
+    ];
+
     nativeBuildInputs = [
       cmake
       ninja
@@ -117,7 +128,16 @@ in
         fmt
         frozen-containers
         gamemode
-        httplib
+        # Eden 0.2.1 is incompatible with newer cpp-httplib (upstream issue 4194).
+        (httplib.overrideAttrs (attrs: {
+          version = "0.30.2";
+          src = fetchFromGitHub {
+            owner = "yhirose";
+            repo = "cpp-httplib";
+            tag = "v${attrs.version}";
+            hash = "sha256-psVyn14QHMXG/x9SOOiR7ZBt8dHqa2A/w92WQQDukKM=";
+          };
+        }))
         kdePackages.quazip
         libopus
         libusb1
@@ -230,7 +250,7 @@ in
         publicDomain
 
         # Vendored/incorporated libs
-        apsl20
+        asl20
         llvm-exception
         lib.licenses.boost
         bsd2
