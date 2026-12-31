@@ -49,27 +49,30 @@ stdenv.mkDerivation (finalAttrs: {
     lv2
   ];
 
-  postPatch = ''
-    substituteInPlace CMakeLists.txt \
-      --replace-fail "FORMATS AU VST3 Standalone LV2" "FORMATS ${
-      if stdenv.hostPlatform.isDarwin
-      then "AU VST3 Standalone"
-      else "VST3 Standalone LV2"
-    }"
-    substituteInPlace CMakeLists.txt \
-      --replace-fail "COPY_PLUGIN_AFTER_BUILD TRUE" "COPY_PLUGIN_AFTER_BUILD FALSE"
-    substituteInPlace CMakeLists.txt \
-      --replace-fail "juce::juce_audio_utils" "juce::juce_audio_processors
-        juce::juce_audio_utils"
-    substituteInPlace CMakeLists.txt \
-      --replace-fail "juce::juce_recommended_lto_flags" ""
-    substituteInPlace CMakeLists.txt \
-      --replace-fail "JUCE_JACK=1" "JUCE_JACK=${
-      if stdenv.hostPlatform.isLinux
-      then "1"
-      else "0"
-    }"
-  '';
+  postPatch =
+    (lib.optionalString stdenv.hostPlatform.isDarwin
+      (import ../lib/patches/juce-audio-plugin-instance.nix "JUCE"))
+    + ''
+      substituteInPlace CMakeLists.txt \
+        --replace-fail "FORMATS AU VST3 Standalone LV2" "FORMATS ${
+        if stdenv.hostPlatform.isDarwin
+        then "AU VST3 Standalone"
+        else "VST3 Standalone LV2"
+      }"
+      substituteInPlace CMakeLists.txt \
+        --replace-fail "COPY_PLUGIN_AFTER_BUILD TRUE" "COPY_PLUGIN_AFTER_BUILD FALSE"
+      substituteInPlace CMakeLists.txt \
+        --replace-fail "juce::juce_audio_utils" "juce::juce_audio_processors
+          juce::juce_audio_utils"
+      substituteInPlace CMakeLists.txt \
+        --replace-fail "juce::juce_recommended_lto_flags" ""
+      substituteInPlace CMakeLists.txt \
+        --replace-fail "JUCE_JACK=1" "JUCE_JACK=${
+        if stdenv.hostPlatform.isLinux
+        then "1"
+        else "0"
+      }"
+    '';
 
   cmakeFlags = [
     "-DCMAKE_BUILD_TYPE=Release"

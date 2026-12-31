@@ -93,18 +93,21 @@ stdenv.mkDerivation (finalAttrs: {
 
   cmakeBuildType = "Release";
 
-  postPatch = ''
-    sed -i '/namespace juce/i #include <utility>' Plugin/modules/JUCE/modules/juce_gui_basics/windows/juce_ComponentPeer.h
+  postPatch =
+    (lib.optionalString stdenv.hostPlatform.isDarwin
+      (import ../lib/patches/juce-audio-plugin-instance.nix "Plugin/modules/JUCE"))
+    + ''
+      sed -i '/namespace juce/i #include <utility>' Plugin/modules/JUCE/modules/juce_gui_basics/windows/juce_ComponentPeer.h
 
-    cd Plugin
-    substituteInPlace modules/RTNeural/CMakeLists.txt --replace-fail \
-      'cmake_minimum_required(VERSION 3.1)' \
-      'cmake_minimum_required(VERSION 4.0)'
+      cd Plugin
+      substituteInPlace modules/RTNeural/CMakeLists.txt --replace-fail \
+        'cmake_minimum_required(VERSION 3.1)' \
+        'cmake_minimum_required(VERSION 4.0)'
 
-    substituteInPlace modules/JUCE/extras/Build/CMake/JUCEUtils.cmake --replace-fail \
-      'find_program(JUCE_XCRUN xcrun)' \
-      'set(JUCE_XCRUN "")'
-  '';
+      substituteInPlace modules/JUCE/extras/Build/CMake/JUCEUtils.cmake --replace-fail \
+        'find_program(JUCE_XCRUN xcrun)' \
+        'set(JUCE_XCRUN "")'
+    '';
 
   installPhase =
     if stdenv.hostPlatform.isDarwin
